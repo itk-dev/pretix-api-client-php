@@ -4,6 +4,7 @@ include:
 services:
   phpfpm:
     image: itkdev/php8.4-fpm:latest
+    user: ${COMPOSE_USER:-deploy}
     networks:
       - pretix
     environment:

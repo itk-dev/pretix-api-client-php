@@ -1,30 +1,32 @@
 name: Review
 
+env:
+  COMPOSE_USER: runner
+
 on:
-    pull_request:
-        paths: &paths
-            - "**/*.php"
-            - "composer.json"
-            - "composer.lock"
-            - "docker-compose.yml"
-    push:
-        branches:
-            - main
-            - develop
-        paths: *paths
+  pull_request:
+    paths: &paths
+      - "**/*.php"
+      - "composer.json"
+      - "composer.lock"
+      - "docker-compose.yml"
+  push:
+    branches:
+      - main
+      - develop
+    paths: *paths
 
 jobs:
-    code-analysis-php:
-        name: PHP code analysis
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
+  code-analysis-php:
+    name: PHP code analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-            - name: Create docker network
-              run: |
-                  docker network create frontend
+      - name: Create docker network
+        run: |
+          docker network create frontend
 
-            - run: |
-                  docker compose run --rm phpfpm composer install
-                  # https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/usage.rst#the-check-command
-                  docker compose run --rm phpfpm vendor/bin/phpstan
+      - run: |
+          docker compose run --rm phpfpm composer install
+          docker compose run --rm phpfpm vendor/bin/phpstan
