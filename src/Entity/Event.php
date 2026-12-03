@@ -56,12 +56,12 @@ class Event extends AbstractEntity
         'timezone' => 'string',
     ];
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return sprintf('%s/control/event/%s/%s/', $this->getPretixUrl(), $this->getOrganizerSlug(), $this->getSlug());
     }
 
-    public function getShopUrl()
+    public function getShopUrl(): string
     {
         return sprintf('%s/%s/%s/', $this->getPretixUrl(), $this->getOrganizerSlug(), $this->getSlug());
     }

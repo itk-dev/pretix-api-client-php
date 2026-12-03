@@ -34,7 +34,7 @@ class Quota extends AbstractEntity
         parent::__construct($data + ['availability' => null]);
     }
 
-    public function setAvailability(QuotaAvailability $availability)
+    public function setAvailability(QuotaAvailability $availability): static
     {
         $this->data['availability'] = $availability;
 

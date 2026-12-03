@@ -74,12 +74,12 @@ class SubEvent extends AbstractEntity
         return $event instanceof Event ? $event->getSlug() : $event;
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return sprintf('%s/control/event/%s/%s/subevents/%d/', $this->getPretixUrl(), $this->getOrganizerSlug(), $this->getEvent(), $this->getId());
     }
 
-    public function getShopUrl()
+    public function getShopUrl(): string
     {
         return sprintf('%s/%s/%s/%d/', $this->getPretixUrl(), $this->getOrganizerSlug(), $this->getEvent(), $this->getId());
     }

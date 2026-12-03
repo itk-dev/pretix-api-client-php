@@ -2,15 +2,14 @@
 
 namespace ItkDev\Pretix\Api;
 
-use DateTimeImmutable;
-
 /**
  * @internal
+ *
  * @coversNothing
  */
 class EventTest extends AbstractClientTest
 {
-    public function testGetEvents()
+    public function testGetEvents(): void
     {
         $events = $this->client()->getEvents();
 
@@ -18,7 +17,7 @@ class EventTest extends AbstractClientTest
         $this->assertCount(0, $events);
     }
 
-    public function testCreateEvent()
+    public function testCreateEvent(): void
     {
         $numberOfEvents = $this->client()->getEvents()->count();
 
@@ -27,7 +26,7 @@ class EventTest extends AbstractClientTest
                 'da' => __METHOD__,
             ],
             'slug' => __FUNCTION__,
-            'date_from' => (new DateTimeImmutable('2020-01-01'))->format(DateTimeImmutable::ATOM),
+            'date_from' => new \DateTimeImmutable('2020-01-01')->format(\DateTimeImmutable::ATOM),
         ];
         $event = $this->client()->createEvent($data);
 
@@ -36,14 +35,14 @@ class EventTest extends AbstractClientTest
         $this->assertSame($numberOfEvents + 1, $events->count());
     }
 
-    public function testGetEvent()
+    public function testGetEvent(): void
     {
         $data = [
             'name' => [
                 'da' => __METHOD__,
             ],
             'slug' => __FUNCTION__,
-            'date_from' => (new DateTimeImmutable('2020-01-01'))->format(DateTimeImmutable::ATOM),
+            'date_from' => new \DateTimeImmutable('2020-01-01')->format(\DateTimeImmutable::ATOM),
         ];
         $event = $this->client()->createEvent($data);
 

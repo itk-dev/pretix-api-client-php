@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class EntityCollectionTest extends TestCase
 {
-    public function testToArray()
+    public function testToArray(): void
     {
         $collection = new EntityCollection([
             new Order([

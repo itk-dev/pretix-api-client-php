@@ -1,4 +1,5 @@
 <?php
+
 namespace ItkDev\Pretix\Api\Entity;
 
 /**

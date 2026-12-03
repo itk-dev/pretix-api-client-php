@@ -2,8 +2,6 @@
 
 namespace ItkDev\Pretix\Api\Exception;
 
-use RuntimeException;
-
-class ClientException extends RuntimeException
+class ClientException extends \RuntimeException
 {
 }

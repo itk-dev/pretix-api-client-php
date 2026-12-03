@@ -4,11 +4,12 @@ namespace ItkDev\Pretix\Api;
 
 /**
  * @internal
+ *
  * @coversNothing
  */
 class OrganizerTest extends AbstractClientTest
 {
-    public function testGetOrganizers()
+    public function testGetOrganizers(): void
     {
         $organizers = $this->client()->getOrganizers();
 
@@ -16,7 +17,7 @@ class OrganizerTest extends AbstractClientTest
         $this->assertCount(1, $organizers);
     }
 
-    public function testGetOrganizer()
+    public function testGetOrganizer(): void
     {
         $organizer = $this->client()->getOrganizer('pretix-api-client');
 

@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  default:
+    cmd: task --list --sort none
+    silent: true
+
+  install:
+    desc: Install stuff
+    cmd: docker compose run --rm phpfpm composer install
+
+  test:
+    desc: Run all tests
+    cmds:
+      - echo "Resetting pretix database"
+      - |
+        gunzip < .docker/pretix/dumps/pretix_2020-02-20.sql.gz | mysql --host=0.0.0.0 --port=$(docker-compose port pretix_database 3306 | cut -d: -f2) --user=pretix --password=pretix pretix
+      - echo "Running tests"
+      - docker compose exec phpfpm vendor/bin/phpunit
+
+  coding-standards:apply:
+    desc: 'Apply coding standards'
+    cmds:
+      - task: coding-standards:composer:apply
+      - task: coding-standards:markdown:apply
+      - task: coding-standards:php:apply
+      - task: coding-standards:yaml:apply
+
+  coding-standards:check:
+    desc: 'Apply and check coding standards'
+    cmds:
+      - task: coding-standards:composer:check
+      - task: coding-standards:markdown:check
+      - task: coding-standards:php:check
+      - task: coding-standards:yaml:check
+
+  coding-standards:composer:apply:
+    desc: 'Apply coding standards for composer'
+    cmds:
+      - task: ddev
+        vars:
+          TASK_ARGS: composer normalize
+
+  coding-standards:composer:check:
+    - task: coding-standards:composer:apply
+    - task: ddev
+      vars:
+        TASK_ARGS: composer normalize --dry-run
+    - task: ddev
+      vars:
+        TASK_ARGS: composer validate
+
+  coding-standards:markdown:apply:
+    desc: 'Apply coding standards for Markdown'
+    cmds:
+      # Cf. .github/workflows/markdown.yaml
+      - docker compose run --rm markdownlint markdownlint '**/*.md' --fix
+
+  coding-standards:markdown:check:
+    desc: 'Apply and check coding standards for Markdown'
+    cmds:
+      - task: coding-standards:markdown:apply
+      # Cf. .github/workflows/markdown.yaml
+      - docker compose run --rm markdownlint markdownlint '**/*.md'
+
+  coding-standards:php:apply:
+    desc: 'Apply coding standards for PHP'
+    cmds:
+      # Cf. .github/workflows/php.yaml
+      - task: ddev
+        vars:
+          TASK_ARGS: vendor/bin/php-cs-fixer fix
+
+  coding-standards:php:check:
+    desc: 'Apply and check coding standards for PHP'
+    cmds:
+      - task: coding-standards:php:apply
+        # phpcbf has weird exit codes …
+        ignore_error: true
+      # Cf. .github/workflows/php.yaml
+      - task: ddev
+        vars:
+          TASK_ARGS: vendor/bin/php-cs-fixer check
+
+  coding-standards:yaml:apply:
+    desc: 'Apply coding standards for YAML'
+    cmds:
+      # Cf. .github/workflows/yaml.yaml
+      - docker compose run --rm prettier '**/*.{yml,yaml}' --write
+
+  coding-standards:yaml:check:
+    desc: 'Apply coding standards for YAML'
+    cmds:
+      - task: coding-standards:yaml:apply
+      # Cf. .github/workflows/yaml.yaml
+      - docker compose run --rm prettier '**/*.{yml,yaml}' --check
+
+  code-analysis:
+    desc: 'Run static code analysis'
+    cmds:
+      - task: code-analysis:rector
+      - task: code-analysis:phpstan
+
+  code-analysis:phpstan:
+    desc: 'Run PHPStan'
+    cmds:
+      - task: ddev
+        vars:
+          TASK_ARGS: vendor/bin/phpstan
+
+  code-analysis:rector:
+    desc: 'Run rector'
+    cmds:
+      - task: ddev
+        vars:
+          TASK_ARGS: php vendor/bin/rector
+
+  ddev:
+    desc: 'Run command'
+    cmd: docker compose exec phpfpm {{.TASK_ARGS}} {{.CLI_ARGS}}
+    internal: true
