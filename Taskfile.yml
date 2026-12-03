@@ -2,6 +2,9 @@
 
 version: '3'
 
+vars:
+  PRETIX_API_USER: pretix-api-client
+
 tasks:
   default:
     cmd: task --list --sort none
@@ -9,7 +12,7 @@ tasks:
 
   install:
     desc: Install stuff
-    cmd: docker compose run --rm phpfpm composer install
+    cmd: docker compose run --rm phpfpm composer update
 
   test:
     desc: Run all tests
@@ -27,12 +30,6 @@ tasks:
     cmds:
       - docker compose --profile pretix pull
       - docker compose --profile pretix up --detach --wait --force-recreate
-
-      # - echo "Wait a while and then run `task pretix:update` …"
-
-      # - echo "Waiting for pretix to be ready …"
-      # - sleep 10
-      # - task pretix:update
 
   pretix:update:
     desc: Update pretix
@@ -52,7 +49,7 @@ tasks:
     desc: Open pretix /control
     cmds:
       - |
-          open http://localhost:$(docker compose port pretix 80 | cut -d: -f2)/control
+        open http://localhost:$(docker compose port pretix 80 | cut -d: -f2)/control
 
   pretix:database:dump:
     cmds:
@@ -61,6 +58,10 @@ tasks:
   pretix:database:cli:
     cmds:
       - docker compose exec --env PGPASSWORD=pretix pretix_database psql --user=pretix pretix {{.CLI_ARGS}}
+
+  pretix:api:token:
+    desc: Print pretix API token for user {{.PRETIX_API_USER}}
+    cmd: docker compose exec --no-TTY --env PGPASSWORD=pretix pretix_database psql --user=pretix pretix --tuples-only --csv <<< "SELECT token FROM pretixbase_teamapitoken WHERE name = '{{.PRETIX_API_USER}}'"
 
   pretix:database:reset:
     prompt: 'This will reset your pretix database. Continue?'

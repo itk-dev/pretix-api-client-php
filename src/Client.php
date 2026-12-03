@@ -31,8 +31,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class Client
 {
-    /** @var array */
-    private $options;
+    private array $options;
 
     /**
      * The pretix url.
@@ -282,7 +281,7 @@ class Client
      * @return EventSettings
      *                       The event settings
      */
-    public function setEventSetting($event, string $name, mixed $value)
+    public function setEventSetting($event, string $name, mixed $value): AbstractEntity
     {
         return $this->setEventSettings($event, [$name => $value]);
     }

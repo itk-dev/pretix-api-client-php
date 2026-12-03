@@ -7,7 +7,7 @@ use ItkDev\Pretix\Api\Entity\AbstractEntity;
 
 class EntityCollection extends ArrayCollection implements EntityCollectionInterface
 {
-    public function toArray(bool $recursive = true)
+    public function toArray(bool $recursive = true): array
     {
         $elements = parent::toArray();
 

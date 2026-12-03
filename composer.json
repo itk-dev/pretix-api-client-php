@@ -12,9 +12,9 @@
     "require": {
         "php": "^8.4",
         "ext-json": "*",
-        "doctrine/collections": "^1.4",
+        "doctrine/collections": "^3.1",
         "guzzlehttp/guzzle": "^7.0",
-        "symfony/options-resolver": "^5.0"
+        "symfony/options-resolver": "^6.4 || ^7.0"
     },
     "require-dev": {
         "ergebnis/composer-normalize": "^2.59",
