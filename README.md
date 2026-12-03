@@ -31,16 +31,23 @@ Run the tests:
 
 ## pretix
 
-To access pretix, add
+To access pretix, run
 
 ```sh
-0.0.0.0 pretix
-```
-
-to your `/etc/hosts` file and run
-
-```sh
-open http://pretix:$(docker compose port pretix 80 | cut -d: -f2)/control
+open http://localhost:$(docker compose port pretix 80 | cut -d: -f2)/control
 ```
 
 Sign in as `admin@localhost` with password `admin`.
+
+
+### Rebuilding database
+
+1. Activate "Admin mode"
+2. `http://localhost:51900/control/organizers/'
+3. create with short form `pretix-api-client`
+4. http://localhost:51900/control/organizer/pretix-api-client/team/1/
+
+
+https://docs.pretix.eu/dev/api/tokenauth.html#rest-tokenauth
+
+b2q0z1g617v7fta12l4h2epdabhdbh4zf631ybiufokoefomjrbzsfov8e1jbq3v
