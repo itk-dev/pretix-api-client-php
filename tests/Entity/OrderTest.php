@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 class OrderTest extends TestCase
 {
-    public function testToArray()
+    public function testToArray(): void
     {
         $order = new Order([
             'code' => 'order-1',

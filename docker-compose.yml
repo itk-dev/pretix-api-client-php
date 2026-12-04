@@ -1,38 +1,34 @@
-version: '3'
+include:
+  - docker-compose.pretix.yml
 
 services:
-    phpfpm:
-        image: itkdev/php7.2-fpm:latest
-        environment:
-            PRETIX_URL: http://pretix
-            PRETIX_ORGANIZER: pretix-api-client
-            PRETIX_API_TOKEN: v84pb9f19gv5gkn2d8vbxoih6egx2v00hpbcwzwzqoqqixt22locej5rffmou78e
-        volumes:
-            - .:/app:cached,rw
+  phpfpm:
+    image: itkdev/php8.4-fpm:latest
+    user: ${COMPOSE_USER:-deploy}
+    networks:
+      - pretix
+    environment:
+      PRETIX_URL: ${PRETIX_URL:?}
+      PRETIX_ORGANIZER: ${PRETIX_ORGANIZER:?}
+      PRETIX_API_TOKEN: ${PRETIX_API_TOKEN:?}
+    volumes:
+      - .:/app
 
-    pretix:
-        image: pretix/standalone:stable
-        depends_on:
-            - pretix_database
-            - pretix_redis
-        ports:
-            - '80'
-        volumes:
-            - ${PWD}/.docker/pretix/etc/pretix.cfg:/etc/pretix/pretix.cfg
+  # Code checks tools
+  markdownlint:
+    image: itkdev/markdownlint
+    profiles:
+      - dev
+    volumes:
+      - ./:/md
 
-    pretix_database:
-        image: mariadb:10.3
-        ports:
-            - '3306'
-        volumes:
-            - .docker/pretix/dumps:/docker-entrypoint-initdb.d
-        environment:
-            MYSQL_ROOT_PASSWORD: password
-            MYSQL_USER: pretix
-            MYSQL_PASSWORD: pretix
-            MYSQL_DATABASE: pretix
-
-    pretix_redis:
-        image: redis:latest
-        ports:
-            - '6379'
+  prettier:
+    # Prettier does not (yet, cf.
+    # https://github.com/prettier/prettier/issues/15206) have an official
+    # docker image.
+    # https://hub.docker.com/r/jauderho/prettier is good candidate (cf. https://hub.docker.com/search?q=prettier&sort=updated_at&order=desc)
+    image: jauderho/prettier
+    profiles:
+      - dev
+    volumes:
+      - ./:/work

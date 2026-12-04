@@ -6,15 +6,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
+ *
  * @coversNothing
  */
 abstract class AbstractClientTest extends TestCase
 {
-    /** @var array */
-    private $clientOptions;
+    private array $clientOptions;
 
-    /** @var \ItkDev\Pretix\Api\Client */
-    private $client;
+    private ?Client $client = null;
 
     protected function setUp(): void
     {
@@ -27,9 +26,7 @@ abstract class AbstractClientTest extends TestCase
 
     protected function client(): Client
     {
-        if (null === $this->client) {
-            $this->client = new Client($this->clientOptions);
-        }
+        $this->client ??= new Client($this->clientOptions);
 
         return $this->client;
     }

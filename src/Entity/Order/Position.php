@@ -110,7 +110,7 @@ class Position extends AbstractEntity
         'pdf_data' => 'object',
     ];
 
-    public function setQuotas($quotas)
+    public function setQuotas($quotas): static
     {
         if (is_array($quotas)) {
             $quotas = new EntityCollection($quotas);
@@ -123,7 +123,7 @@ class Position extends AbstractEntity
         return $this;
     }
 
-    public function setSubevent($subevent)
+    public function setSubevent($subevent): static
     {
         if (!(is_integer($subevent) || $subevent instanceof SubEvent)) {
             throw new InvalidArgumentException(sprintf('Sub-event must be an integer or an instance of %s', SubEvent::class));

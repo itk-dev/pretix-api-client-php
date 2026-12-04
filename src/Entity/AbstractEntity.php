@@ -43,25 +43,21 @@ class AbstractEntity
      */
     public function toArray(): array
     {
-        return array_map(static function ($value) {
-            return ($value instanceof AbstractEntity || $value instanceof EntityCollectionInterface) ? $value->toArray() : $value;
-        }, $this->data);
+        return array_map(static fn ($value) => ($value instanceof AbstractEntity || $value instanceof EntityCollectionInterface) ? $value->toArray() : $value, $this->data);
     }
 
-    public function __call($name, $arguments)
+    public function __call(string $name, array $arguments)
     {
-        if (preg_match('/^get(?P<key>.+)$/', $name, $matches)) {
+        if (preg_match('/^get(?P<key>.+)$/', (string) $name, $matches)) {
             // Convert to snake_case (cf. https://stackoverflow.com/a/35719689).
-            $key = strtolower(preg_replace(['/([a-z\d])([A-Z])/', '/([^_])([A-Z][a-z])/'], '$1_$2', $matches['key']));
+            $key = strtolower((string) preg_replace(['/([a-z\d])([A-Z])/', '/([^_])([A-Z][a-z])/'], '$1_$2', $matches['key']));
             if (is_array($this->data) && array_key_exists($key, $this->data)) {
                 return $this->getValue($key, $arguments);
             }
         }
 
-        if (preg_match('/^(is|has).+$/', $name, $matches)) {
-            $key = preg_replace_callback('/([A-Z])/', static function ($matches) {
-                return '_'.strtolower($matches[1]);
-            }, $matches[0]);
+        if (preg_match('/^(is|has).+$/', (string) $name, $matches)) {
+            $key = preg_replace_callback('/([A-Z])/', static fn ($matches): string => '_'.strtolower((string) $matches[1]), $matches[0]);
             if (is_array($this->data) && array_key_exists($key, $this->data)) {
                 return $this->getValue($key, $arguments);
             }
@@ -92,7 +88,7 @@ class AbstractEntity
         return $value;
     }
 
-    private function getLocalizedString($value, $locale = null)
+    private function getLocalizedString(array $value, $locale = null)
     {
         if (null !== $locale && !isset($value[$locale])) {
             throw new InvalidArgumentException(sprintf('Invalid locale: %s', $locale));
@@ -101,10 +97,8 @@ class AbstractEntity
         return null === $locale ? $value : $value[$locale];
     }
 
-    protected function buildCollection($class, array $items)
+    protected function buildCollection($class, array $items): EntityCollection
     {
-        return new EntityCollection(array_map(static function (array $data) use ($class) {
-            return new $class($data);
-        }, $items));
+        return new EntityCollection(array_map(static fn (array $data): object => new $class($data), $items));
     }
 }

@@ -129,18 +129,18 @@ class Order extends AbstractEntity
         parent::__construct($data);
     }
 
-    public function setEvent($event)
+    public function setEvent($event): void
     {
         $this->set('event', $event);
     }
 
-    public function setPositions(EntityCollectionInterface $positions)
+    public function setPositions(EntityCollectionInterface $positions): void
     {
         $this->set('positions', $positions);
         // @TODO Update totals on order.
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         $event = $this->getEvent();
         $eventSlug = $event instanceof Event ? $event->getSlug() : $event;

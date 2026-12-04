@@ -31,15 +31,12 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class Client
 {
-    /** @var array */
-    private $options;
+    private array $options;
 
     /**
      * The pretix url.
-     *
-     * @var string
      */
-    private $url;
+    private readonly string $url;
 
     /**
      * The pretix organizer slug.
@@ -55,15 +52,10 @@ class Client
      */
     private $apiToken;
 
-    /** @var HttpClient */
-    private $client;
+    private ?HttpClient $client = null;
 
     /**
      * Constructor.
-     *
-     * @param string $url           The pretix api url
-     * @param string $organizerSlug The organizer slug
-     * @param string $apiToken      The api token
      */
     public function __construct(array $options)
     {
@@ -75,7 +67,7 @@ class Client
             ->setRequired(['url', 'organizer', 'api_token']);
 
         $this->options = $resolver->resolve($options);
-        $this->url = trim($this->options['url'], '/');
+        $this->url = trim((string) $this->options['url'], '/');
         $this->organizer = $this->options['organizer'];
         $this->apiToken = $this->options['api_token'];
     }
@@ -84,8 +76,6 @@ class Client
      * Set organizer slug.
      *
      * @param string $organizer The organizer slug
-     *
-     * @return \ItkDev\Pretix\Api\Client
      */
     public function setOrganizer($organizer): self
     {
@@ -116,8 +106,6 @@ class Client
 
     /**
      * Get organizer.
-     *
-     * @param mixed $organizer
      */
     public function getOrganizer($organizer): Organizer
     {
@@ -149,7 +137,7 @@ class Client
      *
      * @return Event
      */
-    public function getEvent($event)
+    public function getEvent($event): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -226,7 +214,7 @@ class Client
      * @return object
      *                The result
      */
-    public function deleteEvent($event)
+    public function deleteEvent($event): HttpResponse
     {
         $eventSlug = $this->getSlug($event);
 
@@ -241,10 +229,10 @@ class Client
      * @param object|string $event
      *                             The event or event slug
      *
-     * @return eventSettings
+     * @return EventSettings
      *                       The event settings
      */
-    public function getEventSettings($event)
+    public function getEventSettings($event): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -264,10 +252,10 @@ class Client
      * @param array         $settings
      *                                The settings
      *
-     * @return eventSettings
+     * @return EventSettings
      *                       The event settings
      */
-    public function setEventSettings($event, array $settings)
+    public function setEventSettings($event, array $settings): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -290,10 +278,10 @@ class Client
      * @param mixed         $value
      *                             The setting value
      *
-     * @return eventSettings
+     * @return EventSettings
      *                       The event settings
      */
-    public function setEventSetting($event, string $name, $value)
+    public function setEventSetting($event, string $name, mixed $value): AbstractEntity
     {
         return $this->setEventSettings($event, [$name => $value]);
     }
@@ -306,7 +294,7 @@ class Client
      *
      * @return EntityCollectionInterface<Item>
      */
-    public function getItems($event)
+    public function getItems($event): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
@@ -324,9 +312,9 @@ class Client
      * @param array         $options
      *                               The options
      *
-     * @return EntityCollectionInterface<\ItkDev\Pretix\Api\Entity\Quota>
+     * @return EntityCollectionInterface<Quota>
      */
-    public function getQuotas($event, array $options = [])
+    public function getQuotas($event, array $options = []): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
@@ -348,7 +336,7 @@ class Client
      * @return object
      *                The result
      */
-    public function createQuota($event, array $data)
+    public function createQuota($event, array $data): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -372,7 +360,7 @@ class Client
      * @return object
      *                The result
      */
-    public function updateQuota($event, $quota, array $data)
+    public function updateQuota($event, $quota, array $data): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
         $quotaId = $this->getId($quota);
@@ -392,9 +380,9 @@ class Client
      * @param int|object    $quota
      *                             The quota or quota id
      *
-     * @return \ItkDev\Pretix\Api\Entity\QuotaAvailability
+     * @return QuotaAvailability
      */
-    public function getQuotaAvailability($event, $quota)
+    public function getQuotaAvailability($event, $quota): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
         $quotaId = $this->getId($quota);
@@ -411,9 +399,9 @@ class Client
      * @param object|string $event
      *                             The event or event slug
      *
-     * @return EntityCollectionInterface<\ItkDev\Pretix\Api\Entity\SubEvent>
+     * @return EntityCollectionInterface<SubEvent>
      */
-    public function getSubEvents($event)
+    public function getSubEvents($event): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
@@ -430,7 +418,7 @@ class Client
      *
      * @return SubEvent
      */
-    public function createSubEvent($event, array $data)
+    public function createSubEvent($event, array $data): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -456,7 +444,7 @@ class Client
      * @return object
      *                The result
      */
-    public function updateSubEvent($event, $subEvent, array $data)
+    public function updateSubEvent($event, $subEvent, array $data): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
         $subEventId = $this->getId($subEvent);
@@ -481,7 +469,7 @@ class Client
      * @return object
      *                The result
      */
-    public function deleteSubEvent($event, $subEvent)
+    public function deleteSubEvent($event, $subEvent): HttpResponse
     {
         $eventSlug = $this->getSlug($event);
         $subEventId = $this->getId($subEvent);
@@ -504,14 +492,12 @@ class Client
      *
      * @param string $id
      *                   The id
-     *
-     * @return \ItkDev\Pretix\Api\Entity\Webhook
      */
     public function getWebhook($id): Webhook
     {
         return $this->getEntity(
             Webhook::class,
-            'organizers/' . $this->organizer . '/webhooks/' . $id
+            'organizers/'.$this->organizer.'/webhooks/'.$id
         );
     }
 
@@ -521,7 +507,7 @@ class Client
      * @param array $data
      *                    The data
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
     public function createWebhook(array $data): Webhook
     {
@@ -542,7 +528,7 @@ class Client
      * @param array       $data
      *                             The data
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
     public function updateWebhook($webhook, array $data): Webhook
     {
@@ -558,7 +544,7 @@ class Client
     }
 
     /**
-     * @param string|\ItkDev\Pretix\Api\Entity\Event $event
+     * @param string|Event $event
      */
     public function getOrders($event, array $query = [], array $options = []): EntityCollection
     {
@@ -573,11 +559,7 @@ class Client
 
             if (null !== $subEventId) {
                 // Filter order positions on sub-events.
-                $filtered = $order->getPositions()->filter(function (
-                    Order\Position $position
-                ) use ($subEventId) {
-                    return $this->getId($position->getSubevent()) === $subEventId;
-                });
+                $filtered = $order->getPositions()->filter(fn (Order\Position $position): bool => $this->getId($position->getSubevent()) === $subEventId);
                 $order->setPositions($filtered);
             }
         }
@@ -605,8 +587,6 @@ class Client
 
     /**
      * @see https://docs.pretix.eu/en/latest/api/resources/orders.html#get--api-v1-organizers-(organizer)-events-(event)-orderpositions-
-     *
-     * @param $event
      */
     public function getOrderPositions($event, array $query = []): EntityCollectionInterface
     {
@@ -623,7 +603,7 @@ class Client
      *
      * @return Doctrine\Common\Collections|Question[]
      */
-    public function getCheckInLists($event)
+    public function getCheckInLists($event): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
@@ -637,7 +617,7 @@ class Client
      *
      * @return CheckInList
      */
-    public function createCheckInList($event, array $data)
+    public function createCheckInList($event, array $data): AbstractEntity
     {
         $eventSlug = $this->getSlug($event);
 
@@ -658,35 +638,33 @@ class Client
     /**
      * Get questions.
      *
-     * @param object|string $organizer
-     *                                 The organizer
      * @param object|string $event
-     *                                 The event
+     *                             The event
      *
      * @return Doctrine\Common\Collections|Question[]
      */
-    public function getQuestions($event)
+    public function getQuestions($event): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
         return $this->getCollection(Question::class, 'organizers/'.$this->organizer.'/events/'.$eventSlug.'/questions/');
     }
 
-    public function getEventExporters($event)
+    public function getEventExporters($event): EntityCollectionInterface
     {
         $eventSlug = $this->getSlug($event);
 
         return $this->getCollection(Exporter::class, 'organizers/'.$this->organizer.'/events/'.$eventSlug.'/exporters/');
     }
 
-    public function runExporter($event, $identifier, $parameters)
+    public function runExporter($event, $identifier, $parameters): HttpResponse
     {
         $eventSlug = $this->getSlug($event);
 
         return $this->post('organizers/'.$this->organizer.'/events/'.$eventSlug.'/exporters/'.$identifier.'/run/', ['json' => $parameters]);
     }
 
-    public function getExport(array $run)
+    public function getExport(array $run): HttpResponse
     {
         $url = $run['download'];
 
@@ -694,22 +672,22 @@ class Client
         return $this->get($url, [RequestOptions::HTTP_ERRORS => false]);
     }
 
-    private function getEntity($class, $path, array $options = [])
+    private function getEntity(string $class, string $path, array $options = []): AbstractEntity
     {
         return $this->requestEntity($class, 'GET', $path, $options);
     }
 
-    private function getCollection($class, $path, array $options = [])
+    private function getCollection(string $class, string $path, array $options = []): EntityCollectionInterface
     {
         return $this->requestCollection($class, 'GET', $path, $options);
     }
 
-    private function postEntity($class, $path, array $options = [])
+    private function postEntity(string $class, string $path, array $options = []): AbstractEntity
     {
         return $this->requestEntity($class, 'POST', $path, $options);
     }
 
-    private function patchEntity($class, $path, array $options = [])
+    private function patchEntity(string $class, string $path, array $options = []): AbstractEntity
     {
         return $this->requestEntity($class, 'PATCH', $path, $options);
     }
@@ -722,7 +700,7 @@ class Client
      * @param array  $options
      *                        The options
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
     private function get($path, array $options = []): HttpResponse
     {
@@ -737,9 +715,9 @@ class Client
      * @param array  $options
      *                        The options
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
-    private function post($path, array $options = []): HttpResponse
+    private function post(string $path, array $options = []): HttpResponse
     {
         return $this->request('POST', $path, $options);
     }
@@ -752,7 +730,7 @@ class Client
      * @param array  $options
      *                        The options
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
     private function patch($path, array $options = []): HttpResponse
     {
@@ -765,9 +743,9 @@ class Client
      * @param string $path
      *                     The path
      *
-     * @return \ItkDev\Pretix\Api\Response
+     * @return Response
      */
-    private function delete($path): HttpResponse
+    private function delete(string $path): HttpResponse
     {
         return $this->request('DELETE', $path);
     }
@@ -782,19 +760,17 @@ class Client
      * @param array  $options
      *                        The options
      *
-     * @return \ItkDev\Pretix\Api\Response The result
-     *                                     The result
+     * @return Response The result
+     *                  The result
      */
     private function request(
-        $method,
+        string $method,
         $path,
-        array $options = []
+        array $options = [],
     ): HttpResponse {
-        if (null === $this->client) {
-            $this->client = new HttpClient([
-                'base_uri' => $this->url,
-            ]);
-        }
+        $this->client ??= new HttpClient([
+            'base_uri' => $this->url,
+        ]);
         $headers = [
             'accept' => 'application/json, text/javascript',
             'authorization' => 'Token '.$this->apiToken,
@@ -821,7 +797,7 @@ class Client
         string $class,
         string $method,
         string $path,
-        array $options = []
+        array $options = [],
     ): AbstractEntity {
         if (!is_subclass_of($class, AbstractEntity::class)) {
             throw new \RuntimeException(sprintf('Class %s must be an %s', $class, AbstractEntity::class));
@@ -835,7 +811,7 @@ class Client
         string $class,
         string $method,
         string $path,
-        array $options = []
+        array $options = [],
     ): EntityCollectionInterface {
         if (!is_subclass_of($class, AbstractEntity::class)) {
             throw new \RuntimeException(sprintf('Class %s must be an %s', $class, AbstractEntity::class));
@@ -867,18 +843,16 @@ class Client
 
     private function loadCollection(
         string $class,
-        array $items
+        array $items,
     ): EntityCollectionInterface {
-        return new EntityCollection(array_map(function ($item) use ($class) {
-            return $this->createEntity($class, $item);
-        }, $items));
+        return new EntityCollection(array_map(fn ($item) => $this->createEntity($class, $item), $items));
     }
 
     /**
      * Get event slug.
      *
-     * @param \ItkDev\Pretix\Api\Entity\Event|string $event The event or event
-     *                                                      slug
+     * @param Event|string $event The event or event
+     *                            slug
      *
      * @return string The event slug
      */
